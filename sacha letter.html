@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For you</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#24183d;--plum:#4a2d63;--rose:#ff7d9c;--sun:#ffd166;--paper:#fff8f0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--night),var(--plum)) fixed;color:var(--paper);font:17px/1.6 Nunito,sans-serif;text-align:center}
+section{display:none;max-width:560px;margin:auto;padding:32px 20px}
+section.on{display:block}
+h1,h2{font:600 2.6rem/1.15 Caveat,cursive;margin:8px 0 16px}
+button{font:700 1rem Nunito,sans-serif;background:var(--rose);color:var(--night);border:0;border-radius:30px;padding:12px 26px;margin:8px;cursor:pointer}
+.garden{display:flex;justify-content:center}
+.bouquet{width:min(100%,340px);overflow:visible;transform-origin:50% 95%;animation:sway 3s ease-in-out infinite alternate}
+.bloom{animation:bloom 1.8s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes bloom{from{transform:scale(.9) rotate(-8deg)}to{transform:scale(1.08) rotate(8deg)}}
+.gifts button{font-size:2.6rem;background:none;color:var(--paper);padding:6px;margin:6px}
+#msg{min-height:3.5em;color:var(--sun);font-weight:700}
+#arena[hidden]{display:none}
+#balloons{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:20px 0}
+#balloons button,#cards button{font-size:2.6rem;background:none;padding:0;margin:0}
+#balloons button{animation:float 1.2s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-18px) rotate(8deg)}}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+#cards button{background:#ffffff22;border-radius:12px;height:80px;color:var(--paper)}
+.prize{position:relative;height:220px;font-size:8rem;line-height:220px}
+.prize span{position:absolute;left:0;right:0}
+.bear{animation:drop 1s cubic-bezier(.3,1.6,.5,1) both,bye .4s 2.4s forwards}
+.hug{opacity:0;animation:hug 1s 2.6s forwards,squeeze .8s 3.6s ease-in-out infinite alternate}
+.later{animation:show 1s 3s both}
+@keyframes drop{from{transform:translateY(-300px) rotate(-40deg)}}
+@keyframes bye{to{opacity:0;transform:scale(.3)}}
+@keyframes hug{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1.3)}}
+@keyframes squeeze{from{opacity:1;transform:scale(1.3)}to{opacity:1;transform:scale(1.05)}}
+@keyframes show{from{opacity:0}}
+#loved{font:600 2rem/1.4 Caveat,cursive;color:var(--sun)}
+#loved span{display:inline-block;animation:word .7s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes word{from{opacity:0;transform:translateY(20px) scale(.3)}}
+#balloons[hidden]{display:none}
+#arena{position:relative;height:340px;border:2px dashed var(--rose);border-radius:20px;overflow:hidden}
+#heart{position:absolute;font-size:2.6rem;background:none;padding:0;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0;background:var(--paper);color:var(--night);padding:8px 8px 4px;transform:rotate(-2deg)}
+figure:nth-child(even){transform:rotate(2deg)}
+figure img,figure div{width:100%;aspect-ratio:1;object-fit:cover;display:grid;place-items:center;background:#eadcf0}
+#letter{background:var(--paper);color:var(--night);text-align:left;white-space:pre-wrap;padding:24px;border-radius:8px;font:600 1.5rem/1.45 Caveat,cursive}
+#letter{background:radial-gradient(circle at 15% 10%,#fffaf0,transparent 60%),repeating-linear-gradient(transparent 0 34px,#c9a87a55 34px 35px),linear-gradient(135deg,#f8e9c6,#ecd3a0);line-height:35px;padding:35px 24px 35px 40px;border-radius:3px;box-shadow:inset 0 0 40px #9b6b3066,0 12px 24px #0006;position:relative}
+.spark{position:fixed;top:-40px;font-size:1.6rem;pointer-events:none;animation:fall 3.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.bouquet,.bloom,#balloons button{animation:none}}
+</style>
+</head>
+<body>
+
+<section class="on" id="s1">
+  <h1 id="hello"></h1>
+  <div class="garden" id="garden"></div>
+  <p>I picked these for you. They will never wilt.</p>
+  <button onclick="go(2)">Open your surprises</button>
+</section>
+
+<section id="s2">
+  <h2>Choose just one 💗</h2>
+  <div class="gifts" id="gifts"></div>
+  <p id="msg" aria-live="polite"></p>
+  <button id="n2" hidden onclick="go(3)">Play a little game</button>
+</section>
+
+<section id="s3">
+  <h2>Catch my heart 10 times</h2>
+  <p id="score">0 / 10</p>
+  <div id="arena"><button id="heart" aria-label="Catch the heart">💖</button></div>
+  <div id="reward" hidden>
+    <div style="font-size:8rem;line-height:1.2" role="img" aria-label="Teddy bear">🧸</div>
+    <p>A teddy bear for my champion!</p>
+    <p style="border:3px dashed var(--sun);border-radius:14px;padding:16px;color:var(--sun);font-weight:700">🎟️ You have 1 FREE WISH coupon.<br>Screenshot this and use it anytime.</p>
+  </div>
+  <button id="n3" hidden onclick="go(7)">Next game 🎈</button>
+</section>
+
+<section id="s7">
+  <h2>Pop all the balloons 🎈</h2>
+  <p id="word" style="font-size:2rem;letter-spacing:6px;min-height:1.6em" aria-live="polite"></p>
+  <p id="loved" aria-live="polite"></p>
+  <div id="balloons"></div>
+  <button id="n7" hidden onclick="go(8)">Last game</button>
+</section>
+
+<section id="s8">
+  <h2>Find the matching pairs</h2>
+  <div id="cards"></div>
+  <button id="n8" hidden onclick="go(9);party()">Claim your prize 🎁</button>
+</section>
+
+<section id="s9">
+  <h2>You won, Sacharin!</h2>
+  <div class="prize"><span class="bear">🧸</span><span class="hug">🤗</span></div>
+  <p class="later">And here is the biggest, tightest hug from me. I’ll give you a real one soon 💞</p>
+  <button onclick="go(4)">See our pictures</button>
+</section>
+
+<section id="s4">
+  <h2>Us</h2>
+  <div class="grid" id="grid"></div>
+  <button onclick="go(5);typeLetter()">Read my letter</button>
+</section>
+
+<section id="s5">
+  <h2>My love letter</h2>
+  <div id="letter"></div>
+  <button onclick="go(6);party()">One more thing 🎆</button>
+</section>
+
+<section id="s6">
+  <h2>Happy New Year, Sacharin 🎆</h2>
+  <p>Thank you for being with me all of 2026. Thank you for every laugh, every bit of patience and every day you stayed by my side.</p>
+  <p>You made my year brighter. I would love to spend 2027 with you too.</p>
+  <button onclick="party()">More fireworks</button>
+  <button onclick="location.reload()">Start again</button>
+</section>
+
+<script>
+/* ===== EDIT HERE ===== */
+const NAME = "Sacharin";
+const SURPRISES = ["Forehead kiss", "Lips kiss", "Cheek kiss"];
+const PHOTOS = [   // put these files in a "photos" folder on GitHub
+  ["photos/1.jpg","Our first photo"],
+  ["photos/2.jpg","My favorite day"],
+  ["photos/3.jpg","You being cute"],
+  ["photos/4.jpg","Us, again and always"]
+];
+const LETTER = `Helloo Sachaa,
+
+This letter is for u, i am very thankful na nakilala kita in an unexpected way
+
+Di naman talaga ako magilig gumawa ng mga letters na ganito pero syempre dahil mas lamang ang love kesa ibang feelings, kaya heto ako making a letter for you😙.
+
+I love your vibe, your smile and kakulitan mo. Ikaw yung tao na kayang gawing masaya ang pinaka-ordinaryong araw. Kahit wala tayong ginagawang espesyal, basta kasama kita, sapat na. And YEZ, may attitude ka minsan. Alam mo yan, wag itangi hahaha. Pero kahit nakasimangot ka, kahit nagsusungit ka, mahal pa rin kita. Hindi lang yung sweet at masayang ikaw ang pinili ko, kundi buong ikaw. Im very happy na ikaw ang naging girlfriend ko. Hanggang ngayon, kinikilig pa rin ako kapag naiisip kong akin ka at sa'yo ako.
+
+Im very happy na nakilala ko ang pamilya mo. Ang warm nila at ramdam ko na welcome ako. Thankyou pagpapapasok sa akin sa mundo mo.🫶😁
+
+Salamat sa buong taon. Sa mga tawanan, kwentuhan, tampuhan at lambingan. Hindi ako perpekto, at may mga pagkakataong nagkukulang ako. Pero pangako, pipiliin kong makinig, umintindi at bumawi.
+
+Mahal na mahal kita, Sacha Kahit makulit ka. Lalo na dahil makulit ka.
+
+Happy New Year, mahal ko. Sana mag bait na ikaw hahahaha jkk mwaa mwaa`;
+/* ===================== */
+
+const $ = id => document.getElementById(id);
+function go(n){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id=="s"+n));scrollTo(0,0)}
+$("hello").textContent = "Hi, " + NAME;
+
+{
+  const C=["#ff7d9c","#ffd166","#fff8f0","#c59bff","#ff9f68","#ff7d9c","#fff8f0"];
+  const P=[[60,95],[105,55],[160,38],[215,55],[260,95],[115,115],[205,115]];
+  let stems="",blooms="";
+  P.forEach(([x,y],i)=>{
+    stems+=`<path d="M${x} ${y}Q160 170 160 235" stroke="#7fc98f" stroke-width="5" fill="none"/>`;
+    let q="";for(let a=0;a<360;a+=60)q+=`<ellipse cx="0" cy="-19" rx="13" ry="20" fill="${C[i]}" stroke="#4a2d6355" transform="rotate(${a})"/>`;
+    blooms+=`<g transform="translate(${x} ${y})"><g class="bloom" style="animation-delay:-${i*.4}s">${q}<circle r="11" fill="#7a3f2b"/></g></g>`;
+  });
+  $("garden").innerHTML=`<svg class="bouquet" viewBox="0 0 320 320" role="img" aria-label="A bouquet of flowers">${stems}${blooms}<path d="M75 165L160 310L245 165Q160 215 75 165Z" fill="#f3dfb8"/><path d="M75 165L160 310L140 195Z" fill="#e6c891"/><path d="M160 240C105 205 105 275 160 245C215 275 215 205 160 240M160 245L135 295M160 245L188 292" stroke="#ff5c85" stroke-width="7" fill="#ff7d9c"/></svg>`;
+}
+SURPRISES.forEach((t,i)=>{
+  const b=document.createElement("button");b.textContent="💗";b.setAttribute("aria-label","Heart "+(i+1));
+  b.onclick=()=>{
+    b.textContent="💝 "+t;b.setAttribute("aria-label",t);
+    [...$("gifts").children].forEach(x=>{x.disabled=true;x.style.opacity=x==b?1:.35});
+    $("msg").textContent="You chose a "+t.toLowerCase()+". Come and claim it from me 😘";$("n2").hidden=false;
+  };
+  $("gifts").append(b);
+});
+
+let score=0;
+function move(){const a=$("arena"),h=$("heart");h.style.left=Math.random()*(a.clientWidth-60)+"px";h.style.top=Math.random()*(a.clientHeight-60)+"px"}
+$("heart").onclick=()=>{
+  score++;$("score").textContent=score+" / 10";
+  if(score>=10){$("heart").hidden=true;$("score").textContent="You caught it. It was yours anyway 💖";$("n3").hidden=false;$("arena").hidden=true;$("reward").hidden=false;party()}else move();
+};
+$("heart").style.cssText="left:40%;top:40%";
+
+let popped=0;const WORD="SACHARIN";
+[...WORD].forEach((_,i)=>{
+  const b=document.createElement("button");b.textContent="🎈";b.setAttribute("aria-label","Balloon "+(i+1));
+  b.style.animationDelay=-i*.3+"s";b.style.filter=`hue-rotate(${i*45}deg)`;
+  b.onclick=()=>{b.style.visibility="hidden";$("word").textContent=WORD.slice(0,++popped);if(popped==WORD.length){$("n7").hidden=false;$("balloons").hidden=true;love()}};
+  $("balloons").append(b);
+});
+
+function love(){
+  "It’s the name of the girl I love the most 💗".split(" ").forEach((w,i)=>{
+    const d=document.createElement("span");d.textContent=w;d.style.animationDelay=i*.2+"s";
+    $("loved").append(d," ");
+  });
+  for(let i=0;i<24;i++){
+    const h=document.createElement("span");h.className="spark";h.textContent=["💖","💗","💕"][i%3];
+    h.style.left=Math.random()*95+"vw";h.style.animationDelay=Math.random()*2+"s";
+    h.onanimationend=()=>h.remove();document.body.append(h);
+  }
+}
+
+let first=null,lock=false,pairs=0;
+["🌷","💋","🧸","🍓","🌷","💋","🧸","🍓"].sort(()=>Math.random()-.5).forEach((e,i)=>{
+  const b=document.createElement("button");b.textContent="❔";b.setAttribute("aria-label","Card "+(i+1));
+  b.onclick=()=>{
+    if(lock||b.textContent!="❔")return;
+    b.textContent=e;
+    if(!first){first=b;return}
+    if(first.textContent==e){first=null;if(++pairs==4)$("n8").hidden=false;return}
+    lock=true;setTimeout(()=>{first.textContent=b.textContent="❔";first=null;lock=false},800);
+  };
+  $("cards").append(b);
+});
+
+function card(src,cap){
+  const f=document.createElement("figure"),i=new Image,c=document.createElement("figcaption");
+  i.alt=cap;c.textContent=cap;
+  i.onerror=()=>{const d=document.createElement("div");d.textContent="📷 "+src;i.replaceWith(d)};
+  i.src=src;f.append(i,c);$("grid").append(f);
+}
+PHOTOS.forEach(p=>card(...p));
+
+let timer;
+function typeLetter(){
+  clearInterval(timer);let n=0;$("letter").textContent="";
+  timer=setInterval(()=>{$("letter").textContent=[...LETTER].slice(0,++n).join("");if(n>=[...LETTER].length)clearInterval(timer)},30);
+}
+
+let ac;
+function tone(freq,delay){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+  o.type="triangle";o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*1.5,t+.12);
+  g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2);
+}
+addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const notes=b.id=="heart"?[880,1175]:b.closest("#gifts")?[523,659,784,1047]:[440,660];
+  notes.forEach((f,i)=>tone(f,i*.08));
+});
+function party(){
+  for(let i=0;i<30;i++){
+    const d=document.createElement("span");d.className="spark";d.textContent=["🎆","✨","💖","🎉","🌸"][i%5];
+    d.style.left=Math.random()*95+"vw";d.style.animationDelay=Math.random()*1.5+"s";
+    d.onanimationend=()=>d.remove();document.body.append(d);
+  }
+}
+</script>
+</body>
+</html>
